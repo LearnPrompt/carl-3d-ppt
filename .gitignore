@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.log
+examples/*/deck/deck.html
+examples/*/deck/shots/
+examples/*/renders/

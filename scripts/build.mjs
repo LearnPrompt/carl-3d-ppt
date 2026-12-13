@@ -9,7 +9,8 @@ if (!inp) { console.error('usage: node build.mjs <deck.src.html> [out.html]'); p
 const out = outArg || inp.replace(/\.src\.html$/, '.html');
 if (path.resolve(out) === path.resolve(inp)) { console.error('输出会覆盖源文件：源文件请命名为 *.src.html，或显式给出 out.html'); process.exit(2); }
 const html = fs.readFileSync(inp, 'utf8');
-const { errors, warns, slides, used } = lint(html);
+const baseDir = path.dirname(path.resolve(inp));
+const { errors, warns, slides, used, cues, assets } = lint(html, baseDir);
 
 for (const w of warns) console.log('⚠️  ' + w);
 for (const e of errors) console.log('❌ ' + e);
@@ -20,12 +21,56 @@ const three = fs.readFileSync(asset('three.min.js'), 'utf8');
 if (three.includes('</script')) { console.log('❌ three.min.js 含 </script，不能内联'); process.exit(1); }
 const FONTS = [['Unbounded', 'Unbounded.woff2'], ['Geist', 'Geist.woff2'], ['Geist Mono', 'GeistMono.woff2']];
 const fontCss = FONTS.map(([fam, f]) => `@font-face{font-family:'${fam}';src:url(data:font/woff2;base64,${fs.readFileSync(asset('fonts/' + f)).toString('base64')}) format('woff2');font-weight:100 900;font-display:block}`).join('\n');
-const final = html.replace('/*FONTS*/', () => fontCss).replace('<!--THREE-->', () => three);
-fs.writeFileSync(out, final);
-console.log(JSON.stringify({ out: path.resolve(out), slides: slides.length, beats: slides.reduce((a, s) => a + s.beats, 0), scenes: used, kb: Math.round(final.length / 1024), warnings: warns.length }, null, 1));
+const safeJson = obj => JSON.stringify(obj).replaceAll('</', '<\\/');
+const audioMime = p => ({ '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.aac': 'audio/aac' }[path.extname(p).toLowerCase()] || 'audio/mpeg');
+const inlineAudioUri = ref => {
+  if (!ref || ref.startsWith('data:') || /^https?:\/\//.test(ref)) return ref;
+  const full = path.resolve(baseDir, ref);
+  const buf = fs.readFileSync(full);
+  return `data:${audioMime(full)};base64,${buf.toString('base64')}`;
+};
 
-export function lint(src) {
-  const html = src.replace(/<!--(?!THREE-->)[\s\S]*?-->/g, '');
+let final = html.replace('/*FONTS*/', () => fontCss).replace('<!--THREE-->', () => three);
+let inlinedAudio = 0, inlinedGlb = 0;
+
+if (cues) {
+  const packedCues = { ...cues };
+  if (packedCues.audio && !packedCues.audio.startsWith('data:') && !/^https?:\/\//.test(packedCues.audio)) {
+    packedCues.audio = inlineAudioUri(packedCues.audio);
+    inlinedAudio++;
+  }
+  if (packedCues.bgm && !packedCues.bgm.startsWith('data:') && !/^https?:\/\//.test(packedCues.bgm)) {
+    packedCues.bgm = inlineAudioUri(packedCues.bgm);
+    inlinedAudio++;
+  }
+  final = final.replace(/(<script\s+type="application\/json"\s+id="deck-cues"[^>]*>)[\s\S]*?(<\/script>)/, (_, a, b) => a + safeJson(packedCues) + b);
+}
+
+if (assets && Object.keys(assets).length) {
+  const packedAssets = {};
+  for (const [k, ref] of Object.entries(assets)) {
+    if (ref.startsWith('data:')) { packedAssets[k] = ref; continue; }
+    const buf = fs.readFileSync(path.resolve(baseDir, ref));
+    packedAssets[k] = `data:model/gltf-binary;base64,${buf.toString('base64')}`;
+    inlinedGlb++;
+  }
+  const gltfPayload = {
+    geometry: fs.readFileSync(asset('BufferGeometryUtils.js'), 'utf8'),
+    skeleton: fs.readFileSync(asset('SkeletonUtils.js'), 'utf8'),
+    loader: fs.readFileSync(asset('GLTFLoader.js'), 'utf8'),
+  };
+  const meshoptPath = asset('meshopt_decoder.js');
+  if (fs.existsSync(meshoptPath)) gltfPayload.meshopt = fs.readFileSync(meshoptPath, 'utf8');
+  const gltfBundle = safeJson(gltfPayload);
+  final = final.replace('<!--GLTF_LOADER-->', () => gltfBundle);
+  final = final.replace(/(<script\s+type="application\/json"\s+id="deck-assets"[^>]*>)[\s\S]*?(<\/script>)/, (_, a, b) => a + safeJson(packedAssets) + b);
+}
+
+fs.writeFileSync(out, final);
+console.log(JSON.stringify({ out: path.resolve(out), slides: slides.length, beats: slides.reduce((a, s) => a + s.beats, 0), scenes: used, cues: cues ? cues.beats.length : 0, inlinedAudio, inlinedGlb, kb: Math.round(final.length / 1024), warnings: warns.length }, null, 1));
+
+export function lint(src, baseDir = process.cwd()) {
+  const html = src.replace(/<!--(?!(?:THREE|GLTF_LOADER)-->)[\s\S]*?-->/g, '');
   const errors = [], warns = [];
   const err = m => errors.push(m), warn = m => warns.push(m);
   const BUILTIN = ['office', 'tower', 'gears', 'swarm', 'dominoes', 'calendar', 'lamp', 'aim', 'bars', 'globe'];
@@ -114,10 +159,76 @@ export function lint(src) {
   const accents = new Set([...html.matchAll(/--accent\s*:\s*(#[0-9a-fA-F]{3,6})/g)].map(m => m[1].toLowerCase()));
   if (accents.size > 4) warn('强调色超过预设：一份 deck 只用一个强调色，在 <body data-accent> 里选');
 
+  // optional synced audio-beat cue timeline (#deck-cues)
+  let cues = null;
+  const cueMatch = html.match(/<script\s+type="application\/json"\s+id="deck-cues"[^>]*>([\s\S]*?)<\/script>/);
+  if (cueMatch && cueMatch[1].trim()) {
+    try {
+      cues = JSON.parse(cueMatch[1]);
+      if (!Array.isArray(cues.beats) || !cues.beats.length) {
+        err('#deck-cues 必须包含非空的 beats 数组');
+      } else {
+        let prevT = -1;
+        for (let i = 0; i < cues.beats.length; i++) {
+          const b = cues.beats[i];
+          if (typeof b.t !== 'number' || !Number.isFinite(b.t) || b.t < 0) err(`#deck-cues beats[${i}] 缺少有效时间戳 t（秒）`);
+          else if (b.t < prevT) err(`#deck-cues beats[${i}] 时间戳 t=${b.t} 小于前一条 ${prevT}：时间轴必须递增`);
+          else prevT = b.t;
+          const si = b.slide;
+          if (!Number.isInteger(si) || si < 1 || si > slides.length) err(`#deck-cues beats[${i}] slide=${si} 越界（共 ${slides.length} 页）`);
+          else if (b.beat !== undefined && (!Number.isInteger(b.beat) || b.beat < 0 || b.beat >= slides[si - 1].beats))
+            err(`#deck-cues beats[${i}] 第 ${si} 页 beat=${b.beat} 越界（该页共 ${slides[si - 1].beats} 拍）`);
+          if (b.reveal !== undefined && typeof b.reveal !== 'string' && !(Array.isArray(b.reveal) && b.reveal.every(x => typeof x === 'string')))
+            err(`#deck-cues beats[${i}] reveal 必须是字符串或字符串数组`);
+        }
+      }
+      for (const field of ['audio', 'bgm']) {
+        const ref = cues[field];
+        if (!ref || ref.startsWith('data:')) continue;
+        if (/^https?:\/\//.test(ref)) { warn(`#deck-cues.${field} 使用外链 ${ref}：离线播放会静音，请改用本地音频文件让 build.mjs 内联`); continue; }
+        const full = path.resolve(baseDir, ref);
+        if (!fs.existsSync(full)) err(`#deck-cues.${field} 找不到音频文件：${ref}`);
+        else if (fs.statSync(full).size > 12 * 1024 * 1024) warn(`#deck-cues.${field} 超过 12 MB（${Math.round(fs.statSync(full).size / 1048576)} MB），建议转成 96–128kbps MP3`);
+      }
+    } catch (e) {
+      err(`#deck-cues JSON 解析失败：${e.message}`);
+      cues = null;
+    }
+  }
+
+  // optional offline GLB manifest (#deck-assets)
+  let assets = null;
+  const assetMatch = html.match(/<script\s+type="application\/json"\s+id="deck-assets"[^>]*>([\s\S]*?)<\/script>/);
+  if (assetMatch && assetMatch[1].trim()) {
+    try {
+      assets = JSON.parse(assetMatch[1]);
+      if (!assets || typeof assets !== 'object' || Array.isArray(assets)) {
+        err('#deck-assets 必须是 { "模型名": "路径.glb" } 对象');
+      } else {
+        if (!html.includes('<!--GLTF_LOADER-->')) err('使用了 #deck-assets 但缺少 <!--GLTF_LOADER--> 占位：请从新版 template.html 补回 <script type="text/plain" id="gltf-src"><!--GLTF_LOADER--></script>');
+        for (const [k, ref] of Object.entries(assets)) {
+          if (typeof ref !== 'string') { err(`#deck-assets.${k} 路径必须是字符串`); continue; }
+          if (ref.startsWith('data:')) continue;
+          const full = path.resolve(baseDir, ref);
+          if (!fs.existsSync(full)) err(`#deck-assets.${k} 找不到模型文件：${ref}`);
+          else {
+            const buf = fs.readFileSync(full);
+            if (buf.length < 20 || buf.toString('ascii', 0, 4) !== 'glTF' || buf.readUInt32LE(4) !== 2)
+              err(`#deck-assets.${k} 不是有效的 glTF 2.0 二进制 .glb 文件`);
+            else if (buf.length > 25 * 1024 * 1024) warn(`#deck-assets.${k} 体积 ${(buf.length / 1048576).toFixed(1)} MB，建议配合 Meshopt 压缩与 2K JPEG/WebP 烘焙贴图控制在 25 MB 内`);
+          }
+        }
+      }
+    } catch (e) {
+      err(`#deck-assets JSON 解析失败：${e.message}`);
+      assets = null;
+    }
+  }
+
   // runtime integrity
   if (!html.includes('<script type="text/plain" id="three-src"><!--THREE--></script>')) err('three-src 占位丢了：从 assets/template.html 拷回 <script type="text/plain" id="three-src"><!--THREE--></script>');
   if (!html.includes('<style id="fonts">/*FONTS*/</style>')) err('字体占位丢了：从模板拷回 <style id="fonts">/*FONTS*/</style>');
   if (!html.includes('/* ============ carl-3d-ppt runtime ============ */')) err('运行时脚本丢了：不要删模板底部的 <script type="module">');
   for (const m of html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)) warn(`外部资源 ${m[1]}：离线演讲时会缺，能内联就内联`);
-  return { errors, warns, slides, used };
+  return { errors, warns, slides, used, cues, assets };
 }

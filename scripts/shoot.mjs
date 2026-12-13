@@ -61,7 +61,16 @@ await browser.close();
 let contact = null;
 try {
   const cols = 4;
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(outDir, '*-*.jpg'), '-vf', `scale=480:-1,tile=${cols}x${Math.ceil(shots.length / cols)}:padding=6:color=white`, '-frames:v', '1', path.join(outDir, 'contact.jpg')]);
+  const listFile = path.join(outDir, '.contact_list.txt');
+  fs.writeFileSync(listFile, shots.map(s => `file '${s.file.replace(/'/g, "'\\''")}'`).join('\n') + '\n');
+  execFileSync('ffmpeg', [
+    '-loglevel', 'error', '-y',
+    '-f', 'concat', '-safe', '0', '-i', listFile,
+    '-vf', `scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:white,tile=${cols}x${Math.ceil(shots.length / cols)}:padding=6:color=white`,
+    '-frames:v', '1',
+    path.join(outDir, 'contact.jpg'),
+  ]);
+  fs.rmSync(listFile, { force: true });
   contact = path.join(outDir, 'contact.jpg');
 } catch (e) { problems.push('（接触表没生成：' + (e.code === 'ENOENT' ? '没有 ffmpeg' : String(e.stderr || e.message).trim().slice(0, 120)) + '）'); }
 const report = { deck: path.resolve(deck), shots: shots.length, contact, problems, pageErrors: [...new Set(errs)] };

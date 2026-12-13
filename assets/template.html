@@ -44,6 +44,7 @@ h2.s{font-size:58px}
 .swap{display:grid}.swap>*{grid-area:1/1}
 [data-step],[data-only]{transition:opacity .5s}
 .hide{opacity:0!important;visibility:hidden}
+.reveal-wait{opacity:0!important;visibility:hidden}
 body.static *{transition:none!important;animation:none!important}
 
 /* ---- typewriter caret ---- */
@@ -54,9 +55,9 @@ body.static *{transition:none!important;animation:none!important}
 .sel{position:relative;outline:2px solid var(--sel);outline-offset:10px}
 .sel>i.h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--sel);box-sizing:border-box;transform:translate(-50%,-50%)}
 
-/* ---- OFFICE: the dull default template, used as bookends ---- */
+/* ---- OFFICE: the dull default template, used as bookends (18px inset prevents 1deg tilt corner clipping) ---- */
 .slide[data-layout="OFFICE"]{color:#000;font-family:var(--office);align-items:center;justify-content:center;text-align:center}
-.slide[data-layout="OFFICE"]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;background:#3F6FB5}
+.slide[data-layout="OFFICE"]::after{content:'';position:absolute;left:18px;right:18px;bottom:18px;height:10px;background:#3F6FB5}
 .o-title{font-family:var(--office);font-size:72px;font-weight:400;margin:0}
 .o-sub{font-family:var(--office);font-size:34px;color:#595959;margin:24px 0 0}
 .o-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;width:100%;text-align:left;align-items:center;flex:1}
@@ -83,6 +84,15 @@ body.static *{transition:none!important;animation:none!important}
 #ov button b{display:block;font:500 24px var(--mono);color:var(--accent);margin-bottom:8px}
 #ov button.cur{background:#1d1f26}
 #blank{position:fixed;inset:0;background:#000;display:none;z-index:6}
+#cuebar{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(128,128,128,.18);pointer-events:none;z-index:6;opacity:0;transition:opacity .3s}
+#cuebar.on{opacity:1}
+#cuebar>i{display:block;height:100%;width:0;background:var(--accent)}
+#subcap{position:absolute;left:120px;right:120px;bottom:112px;font-family:var(--text);font-size:28px;line-height:1.35;text-align:left;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+#subcap.on{opacity:.92}
+#subcap[data-tone="light"]{color:var(--ink);text-shadow:0 1px 10px rgba(255,255,255,.55)}
+#subcap[data-tone="dark"]{color:var(--paper)}
+@media (max-width:760px),(max-height:460px){#subcap{bottom:118px;font-size:30px}}
+body.recording .slide,body.recording .slide.active,body.recording [data-step],body.recording [data-only],body.recording #subcap,body.recording [data-reveal]{transition:none!important}
 body.no3d #gl{display:none}
 #pv{display:none}
 body.presenter #gl,body.presenter #stage{display:none}
@@ -206,8 +216,10 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 
 <!-- ============ /SLIDES ============ -->
 <div id="labels"></div>
+<div id="subcap"></div>
 <div id="counter"></div>
 </div>
+<div id="cuebar"><i></i></div>
 <div id="toast"></div><div id="ov"></div><div id="blank"></div>
 <div id="pv"><div><div id="pv-n" style="font:500 24px var(--mono);color:var(--accent)"></div><div class="now" id="pv-now"></div><div class="notes-v" id="pv-notes"></div></div><div class="side"><div class="clock" id="pv-clock">00:00</div><p>下一页</p><div id="pv-next" style="color:#f2f4f8;font:500 28px/1.3 var(--text)"></div><p style="margin-top:40px">← → 翻页，主屏同步</p></div></div>
 
@@ -216,15 +228,34 @@ body.presenter #pv{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:4
 (K, o) => { const g = new K.THREE.Group(); ...; return { group: g, shots: [[0,2,26, 0,0,0]], update(t, dt, beat) {} } }
 </script> -->
 
+<!-- Optional synced audio-beat timeline (build.mjs inlines local audio/bgm files into data URIs):
+<script type="application/json" id="deck-cues">
+{
+  "audio": "audio/narration.mp3",
+  "bgm": "audio/bgm.mp3",
+  "bgmGain": 0.2,
+  "bpm": 96,
+  "beats": [
+    { "t": 0.0, "slide": 1, "beat": 0, "cue": "intro", "caption": "" }
+  ]
+}
+</script> -->
+<!-- Optional offline GLB manifest (build.mjs inlines GLTFLoader + local .glb files for K.loadGLB(name)):
+<script type="application/json" id="deck-assets">
+{ "bridge": "assets/bridge.glb" }
+</script> -->
+
 <script type="text/plain" id="three-src"><!--THREE--></script>
+<script type="text/plain" id="gltf-src"><!--GLTF_LOADER--></script>
 <script type="module">
 /* ============ carl-3d-ppt runtime ============ */
 const $=s=>document.querySelector(s);
 const slides=[...document.querySelectorAll('#stage > .slide')];
 const Q=new URLSearchParams(location.search);
-const SHOT=Q.get('shot'),SHOT_BEAT=+(Q.get('beat')||0),PRESENTER=Q.has('presenter');
-const RM=!!SHOT||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SHOT=Q.get('shot'),SHOT_BEAT=+(Q.get('beat')||0),RECORD=Q.has('record'),PRESENTER=Q.has('presenter');
+const RM=!!SHOT||(!RECORD&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 if(SHOT)document.body.classList.add('static');
+if(RECORD)document.body.classList.add('recording');
 const WORLDS={
   office:{bg:'#ffffff',tone:'light'},
   studio:{bg:'#E9DCC6',sky:['#D9C9AE','#EADBC2','#FFF1DC'],fog:['#E9DCC6',70,320],ground:['#C9B08A',.95,0],sun:['#FFF1DC',2.8,[.7,.8,.45]],hemi:['#ffffff','#B9B2A4',1.2],shadow:1,tone:'light'},
@@ -238,6 +269,11 @@ const SCENE_WORLD={office:'office',tower:'dusk',gears:'poster',swarm:'night',dom
 const custom={};document.querySelectorAll('script[type="text/scene"]').forEach(s=>{try{custom[s.dataset.name]={f:new Function('return ('+s.textContent+')')(),world:s.dataset.world}}catch(e){console.error('[carl-3d-ppt] scene',s.dataset.name,e)}});
 const worldOf=(sl,b=0)=>{const w=(sl.dataset.worlds||'').split('|')[b]||sl.dataset.world||(custom[sl.dataset.scene]||{}).world||SCENE_WORLD[sl.dataset.scene]||'night';return WORLDS[w]?w:'night'};
 let cur=-1,beat=0,box={s:1,left:0,top:0},audio=null,muted=false,auto=null;
+const parseJsonScript=id=>{const el=document.getElementById(id);if(!el||!el.textContent.trim())return null;try{return JSON.parse(el.textContent)}catch(e){console.error('[carl-3d-ppt]',id,e);return null}};
+const CUES=parseJsonScript('deck-cues');
+const ASSETS=parseJsonScript('deck-assets')||{};
+let cueState={running:false,t0:0,t:0,idx:-1,name:'',focus:null,caption:'',revealed:new Set(),pulse:0,raf:null,voice:null,bgm:null,dur:0};
+function synthDefaultCues(){const out=[];let t=0;slides.forEach((sl,i)=>{const dw=+(sl.dataset.dwell||2.8);for(let b=0;b<sl._beats;b++){out.push({t:+t.toFixed(3),slide:i+1,beat:b});t+=b===0?dw:Math.max(2.0,dw*.85)}});return{beats:out,duration:+t.toFixed(3)}}
 
 /* ---- stage fit ---- */
 function fitStage(){const s=Math.min(innerWidth/1920,innerHeight/1080);box={s,left:(innerWidth-1920*s)/2,top:(innerHeight-1080*s)/2};
@@ -250,6 +286,9 @@ slides.forEach(sl=>{sl.dataset.tone=sl.dataset.tone||WORLDS[worldOf(sl)].tone;le
   sl._beats=Math.max(+(sl.dataset.beats||1),k+1,...[...sl.querySelectorAll('[data-only]')].map(e=>+e.dataset.only+1));
   sl.querySelectorAll('.sel').forEach(e=>{for(const[x,y]of[[0,0],[50,0],[100,0],[0,50],[100,50],[0,100],[50,100],[100,100]]){const h=document.createElement('i');h.className='h';h.style.left=`calc(${x}% + ${(x-50)/50*10}px)`;h.style.top=`calc(${y}% + ${(y-50)/50*10}px)`;e.append(h)}})});
 window.__deck={slides:slides.map(s=>({beats:s._beats,scene:s.dataset.scene,layout:s.dataset.layout}))};
+const TIMELINE=(()=>{if(CUES&&Array.isArray(CUES.beats)&&CUES.beats.length){const last=CUES.beats[CUES.beats.length-1];const dur=+(CUES.duration||((last.t||0)+4.0));return{beats:CUES.beats,duration:dur,bpm:+(CUES.bpm||0),audio:CUES.audio||'',bgm:CUES.bgm||'',bgmGain:CUES.bgmGain??.22,fromCues:true}}const d=synthDefaultCues();return{beats:d.beats,duration:d.duration,bpm:0,audio:'',bgm:'',bgmGain:.22,fromCues:false}})();
+cueState.dur=TIMELINE.duration;
+window.__deckInfo=()=>({slides:slides.length,totalBeats:slides.reduce((a,s)=>a+s._beats,0),duration:TIMELINE.duration,hasCues:TIMELINE.fromCues,hasAudio:!!TIMELINE.audio,hasBgm:!!TIMELINE.bgm,bpm:TIMELINE.bpm,cues:TIMELINE.beats});
 
 /* ---- typewriter ---- */
 function typeIn(el){clearInterval(el._ti);if(el._full===undefined)el._full=el.innerHTML;el.innerHTML=el._full;if(RM)return;
@@ -288,27 +327,63 @@ function prev(){if(beat>0){beat--;applyBeat(slides[cur],beat)}else if(cur>0)go(c
 addEventListener('hashchange',()=>{const[a,b]=location.hash.slice(1).split('.'),n=(parseInt(a)||1)-1,bb=+b||0;if(n!==cur||bb!==beat)go(n,Math.min(bb,slides[Math.max(0,Math.min(slides.length-1,n))]._beats-1))});
 bc&&(bc.onmessage=e=>{applyBeat.remote=true;go(e.data.i,e.data.b);applyBeat.remote=false});
 
-/* ---- sound: synthesized, no files. M mutes ---- */
-function sfx(kind){if(!audio||muted||SHOT)return;const a=audio,t=a.currentTime,o=a.createGain();o.connect(a.destination);
+/* ---- sound: synthesized + optional inlined voice/bgm. M mutes ---- */
+function sfx(kind){if(!audio||muted||SHOT||RECORD)return;const a=audio,t=a.currentTime,o=a.createGain();o.connect(a.destination);
   if(kind==='key'){if(Math.random()<.5)return;const n=noise(.03),f=a.createBiquadFilter();f.type='highpass';f.frequency.value=2500;n.connect(f);f.connect(o);o.gain.setValueAtTime(.05,t);o.gain.exponentialRampToValueAtTime(.001,t+.03);n.start(t)}
   else if(kind==='whoosh'){const n=noise(1.6),f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1800,t+.8);f.frequency.exponentialRampToValueAtTime(240,t+1.6);n.connect(f);f.connect(o);o.gain.setValueAtTime(.001,t);o.gain.exponentialRampToValueAtTime(.22,t+.7);o.gain.exponentialRampToValueAtTime(.001,t+1.6);n.start(t)}
   else if(kind==='thud'){const s=a.createOscillator();s.frequency.setValueAtTime(90,t);s.frequency.exponentialRampToValueAtTime(40,t+.25);s.connect(o);o.gain.setValueAtTime(.5,t);o.gain.exponentialRampToValueAtTime(.001,t+.35);s.start(t);s.stop(t+.4)}
-  else if(kind==='tick'){const s=a.createOscillator();s.type='square';s.frequency.value=1600;s.connect(o);o.gain.setValueAtTime(.04,t);o.gain.exponentialRampToValueAtTime(.001,t+.04);s.start(t);s.stop(t+.05)}}
+  else if(kind==='tick'){const s=a.createOscillator();s.type='square';s.frequency.value=1600;s.connect(o);o.gain.setValueAtTime(.04,t);o.gain.exponentialRampToValueAtTime(.001,t+.04);s.start(t);s.stop(t+.05)}
+  else if(kind==='chime'){const s=a.createOscillator();s.type='sine';s.frequency.setValueAtTime(660,t);s.frequency.exponentialRampToValueAtTime(990,t+.18);s.connect(o);o.gain.setValueAtTime(.14,t);o.gain.exponentialRampToValueAtTime(.001,t+.45);s.start(t);s.stop(t+.48)}
+  else if(kind==='explode'){const n=noise(.42),f=a.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(180,t+.4);n.connect(f);f.connect(o);o.gain.setValueAtTime(.24,t);o.gain.exponentialRampToValueAtTime(.001,t+.42);n.start(t)}}
 function noise(d){const a=audio,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
-function unlock(){if(!audio&&!SHOT)try{audio=new AudioContext()}catch{}}
+function unlock(){if(!audio&&!SHOT&&!RECORD)try{audio=new AudioContext()}catch{}}
+function setCaption(txt,tone){const el=$('#subcap');cueState.caption=txt||'';if(!el)return;el.dataset.tone=tone||'dark';if(txt){el.textContent=txt;el.classList.add('on')}else{el.classList.remove('on')}}
+function syncReveals(isTimed){const active=isTimed||cueState.running;document.querySelectorAll('[data-reveal]').forEach(el=>{const k=el.dataset.reveal;el.classList.toggle('reveal-wait',active&&!cueState.revealed.has(k))})}
+function applyCueAt(tSec,isRecord){const beats=TIMELINE.beats;if(!beats.length)return;
+  let k=-1;const rev=new Set();
+  for(let i=0;i<beats.length;i++){if(beats[i].t<=tSec+1e-4){k=i;const r=beats[i].reveal;if(Array.isArray(r))r.forEach(x=>rev.add(String(x)));else if(r)rev.add(String(r))}else break}
+  if(k<0)k=0;
+  cueState.revealed=rev;syncReveals(true);
+  const bar=$('#cuebar'),fill=bar&&bar.firstElementChild;
+  if(bar&&fill){bar.classList.toggle('on',!SHOT&&(cueState.running||isRecord)&&TIMELINE.fromCues);fill.style.width=Math.min(100,Math.max(0,(tSec/Math.max(.01,TIMELINE.duration))*100)).toFixed(2)+'%'}
+  if(TIMELINE.bpm>0){const phase=(tSec*TIMELINE.bpm/60)%1;cueState.pulse=Math.max(cueState.pulse,Math.pow(1-phase,4))}
+  if(k===cueState.idx)return;
+  cueState.idx=k;const c=beats[k];cueState.name=c.cue||'';cueState.focus=c.focus??null;cueState.pulse=1;
+  const si=Math.max(0,Math.min(slides.length-1,(c.slide||1)-1)),bi=Math.max(0,Math.min(slides[si]._beats-1,c.beat||0));
+  go(si,bi,{instant:isRecord&&tSec<=0.001});
+  setCaption(c.caption||'',slides[si].dataset.tone);
+  if(world&&world.cue)world.cue(cueState.name,cueState.focus,k);
+  if(!isRecord&&c.sfx)sfx(c.sfx)}
+function stopTimeline(silent){cueState.running=false;cancelAnimationFrame(cueState.raf);cueState.raf=null;
+  if(cueState.voice){cueState.voice.pause();cueState.voice.currentTime=0}
+  if(cueState.bgm){cueState.bgm.pause();cueState.bgm.currentTime=0}
+  const bar=$('#cuebar');if(bar)bar.classList.remove('on');setCaption('');syncReveals(false);
+  if(!silent)toast('自动播放 关')}
+function startTimeline(){unlock();if(world&&world.warmup)world.warmup();cueState.running=true;cueState.idx=-1;cueState.t=0;cueState.t0=performance.now();
+  if(TIMELINE.audio){if(!cueState.voice)cueState.voice=new Audio(TIMELINE.audio);cueState.voice.muted=muted;cueState.voice.currentTime=0;cueState.voice.play().catch(()=>{})}
+  if(TIMELINE.bgm){if(!cueState.bgm)cueState.bgm=new Audio(TIMELINE.bgm);cueState.bgm.loop=true;cueState.bgm.volume=TIMELINE.bgmGain;cueState.bgm.muted=muted;cueState.bgm.currentTime=0;cueState.bgm.play().catch(()=>{})}
+  toast(TIMELINE.audio?'音画同步播放 开':'节拍时间轴播放 开');
+  const loop=()=>{if(!cueState.running)return;
+    const t=cueState.voice&&!cueState.voice.paused&&isFinite(cueState.voice.currentTime)?cueState.voice.currentTime:(performance.now()-cueState.t0)/1000;
+    cueState.t=t;applyCueAt(t,false);
+    if(t>=TIMELINE.duration){stopTimeline(false);return}
+    cueState.raf=requestAnimationFrame(loop)};
+  loop()}
 
 /* ---- input ---- */
 function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms)}
-function setAuto(on){clearTimeout(auto);auto=null;if(!on)return toast('自动播放 关');toast('自动播放 开');
+function setAuto(on){clearTimeout(auto);auto=null;
+  if(TIMELINE.fromCues){if(on)startTimeline();else stopTimeline(false);return}
+  if(!on)return toast('自动播放 关');toast('自动播放 开');
   const run=()=>{auto=setTimeout(()=>{if(cur===slides.length-1&&beat===slides[cur]._beats-1)return setAuto(false);next();run()},(+(slides[cur].dataset.dwell||6))*1000)};run()}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;unlock();
-  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();if(!e.repeat)next()}
-  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!e.repeat)prev()}
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();if(!e.repeat){if(cueState.running)stopTimeline(true);next()}}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!e.repeat){if(cueState.running)stopTimeline(true);prev()}}
   else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
   else if(k==='o'||k==='O'||k==='Escape')ov(k==='Escape'?false:undefined);
-  else if(k==='a'||k==='A')setAuto(!auto);
-  else if(k==='m'||k==='M'){muted=!muted;toast(muted?'声音 关':'声音 开')}
-  else if(k==='p'||k==='P')open(location.pathname+'?presenter#'+(cur+1),'carl3dppt-presenter','width=1200,height=760');
+  else if(k==='a'||k==='A')setAuto(!(auto||cueState.running));
+  else if(k==='m'||k==='M'){muted=!muted;if(cueState.voice)cueState.voice.muted=muted;if(cueState.bgm)cueState.bgm.muted=muted;toast(muted?'声音 关':'声音 开')}
+  else if(k==='p'||k==='P'){if(!RECORD)open(location.pathname+'?presenter#'+(cur+1)+(beat?'.'+beat:''),'carl3dppt-presenter','width=1200,height=760')}
   else if(k==='f'||k==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
   else if(k==='b'||k==='B'){const b=$('#blank');b.style.display=b.style.display==='block'?'none':'block'}});
 let wheelLock=0;addEventListener('wheel',e=>{if(Date.now()<wheelLock||Math.abs(e.deltaY)<30)return;wheelLock=Date.now()+900;e.deltaY>0?next():prev()},{passive:true});
@@ -328,15 +403,21 @@ let world=null;
 const [h0,h1]=location.hash.slice(1).split('.');
 const start=SHOT?+SHOT-1:(parseInt(h0)||1)-1,startBeat=SHOT?SHOT_BEAT:(+h1||0);
 if(!PRESENTER)world=await initWorld();
+if(PRESENTER)applyBeat.remote=true;
 go(start,Math.min(startBeat,slides[Math.max(0,Math.min(slides.length-1,start))]._beats-1),{instant:true,force:true});
+if(PRESENTER)applyBeat.remote=false;
 if(SHOT){world&&world.settle();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__ready=true}
-else if(!PRESENTER)setTimeout(()=>toast('← → 翻页 · A 自动播放 · O 总览 · P 讲稿 · F 全屏 · M 声音',4200),600);
+else if(RECORD){let recT=0;world&&world.warmup&&world.warmup();applyCueAt(0,true);world&&world.settle();
+  window.__seek=tSec=>{const targetT=Math.max(0,+tSec||0);applyCueAt(targetT,true);const dtTot=Math.max(0,targetT-recT);recT=targetT;cueState.t=targetT;
+    if(world){world.advance(dtTot)}return{t:targetT,slide:cur+1,beat,cue:cueState.name,focus:cueState.focus,caption:cueState.caption,revealed:[...cueState.revealed]}};
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__ready=true}
+else if(!PRESENTER)setTimeout(()=>toast(TIMELINE.fromCues?'← → 翻页 · A 音画同步播放 · O 总览 · P 讲稿 · F 全屏 · M 声音':'← → 翻页 · A 自动播放 · O 总览 · P 讲稿 · F 全屏 · M 声音',4200),600);
 
 async function initWorld(){
-  let THREE;const src=$('#three-src').textContent;
-  try{THREE=src.length>5000?await import(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))):await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js')}
+  let THREE,threeUrl=null,gltfLoaderPromise=null;const src=$('#three-src').textContent;
+  try{if(src.length>5000){threeUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));THREE=await import(threeUrl)}else THREE=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js')}
   catch(e){console.warn('[carl-3d-ppt] three.js unavailable, 2D fallback',e);document.body.classList.add('no3d');return null}
-  let R;try{R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:!!SHOT})}
+  let R;try{R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:!!(SHOT||RECORD)})}
   catch(e){console.warn('[carl-3d-ppt] WebGL unavailable, 2D fallback',e);document.body.classList.add('no3d');return null}
   R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
   let postRT=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});
@@ -392,7 +473,27 @@ async function initWorld(){
   const bevelBox=(w,h,d,r=.08,segs=4)=>{r=Math.min(r,w*.35,h*.35,d*.35);const hw=w/2-r,hh=h/2-r,s=new THREE.Shape();s.moveTo(-hw,-hh);s.lineTo(hw,-hh);s.lineTo(hw,hh);s.lineTo(-hw,hh);s.closePath();
     const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.01,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:segs,curveSegments:segs});g.center();g.computeVertexNormals();return g};
   const FLOOR=-5;
-  const K={THREE,C,ACC,INK,PAPER,rnd,std,flat,mesh,tex,glow,bevelBox,contactShadow,nums,ease,damp,fmt,FLOOR,sfx};
+  const explode=(root,factor=0)=>{root.traverse(o=>{if(!o.userData||!o.userData.explodeVec)return;if(!o.userData._restPos)o.userData._restPos=o.position.clone();
+    const v=o.userData.explodeVec,r=o.userData._restPos;o.position.set(r.x+v[0]*factor,r.y+v[1]*factor,r.z+v[2]*factor)})};
+  const focusPart=(root,name)=>{root.traverse(o=>{if(!o.isMesh||!o.material)return;let hit=!name;if(name){let p=o;while(p&&p!==root){if(p.name===name){hit=true;break}p=p.parent}}
+    const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m._baseOp===undefined)m._baseOp=m.opacity??1;if(m._baseEm===undefined&&m.emissiveIntensity!==undefined)m._baseEm=m.emissiveIntensity;
+      if(name){m.transparent=m._baseOp<1||!hit;m.opacity=hit?m._baseOp:Math.min(m._baseOp,.28);if(m.emissiveIntensity!==undefined)m.emissiveIntensity=hit?Math.max(m._baseEm,.28):m._baseEm*.4}
+      else{m.opacity=m._baseOp;m.transparent=m._baseOp<1;if(m.emissiveIntensity!==undefined)m.emissiveIntensity=m._baseEm}})})};
+  async function getGLTFLoader(){if(gltfLoaderPromise)return gltfLoaderPromise;gltfLoaderPromise=(async()=>{const raw=$('#gltf-src')&&$('#gltf-src').textContent;
+    if(!raw||raw.length<100||raw.includes('<!--GLTF_LOADER-->'))throw new Error('deck-assets 未配置，build.mjs 未内联 GLTFLoader');
+    const bundle=JSON.parse(raw),uThree=threeUrl||'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js';
+    const mk=code=>URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    const uGeo=mk(bundle.geometry.replace(/from\s*['"]three['"]/g,`from '${uThree}'`));
+    const uSkel=mk(bundle.skeleton.replace(/from\s*['"]three['"]/g,`from '${uThree}'`));
+    const uLoad=mk(bundle.loader.replace(/from\s*['"]three['"]/g,`from '${uThree}'`).replace(/from\s*['"]\.\.\/utils\/BufferGeometryUtils\.js['"]/g,`from '${uGeo}'`).replace(/from\s*['"]\.\.\/utils\/SkeletonUtils\.js['"]/g,`from '${uSkel}'`));
+    const mod=await import(uLoad);const loader=new mod.GLTFLoader();
+    if(bundle.meshopt){const mMod=await import(mk(bundle.meshopt));if(mMod.MeshoptDecoder){await mMod.MeshoptDecoder.ready;loader.setMeshoptDecoder(mMod.MeshoptDecoder)}}
+    return loader})();return gltfLoaderPromise}
+  async function loadGLB(name){const uri=ASSETS[name];if(!uri)throw new Error('未在 #deck-assets 找到模型: '+name);
+    const loader=await getGLTFLoader();const b64=uri.replace(/^data:[^,]+,/,''),bin=atob(b64),arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Promise((res,rej)=>loader.parse(arr.buffer,'',res,rej))}
+  const K={THREE,C,ACC,INK,PAPER,rnd,std,flat,mesh,tex,glow,bevelBox,contactShadow,nums,ease,damp,fmt,FLOOR,sfx,explode,focusPart,loadGLB,
+    get cue(){return cueState.name},get focus(){return cueState.focus},get beatPulse(){return cueState.pulse},get timeSec(){return cueState.t}};
 
   /* ---------- environment: sky dome, stars, ground, lights. Crossfades between worlds ---------- */
   const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,transparent:true,uniforms:{top:{value:C('#000')},mid:{value:C('#000')},sun:{value:C('#000')},sd:{value:new THREE.Vector3(0,.2,-1)},a:{value:0}},
@@ -603,6 +704,7 @@ async function initWorld(){
     const s=shotOf(j,b);const prev=from;from=j;
     if(instant||prev<0){pos.copy(s.p);look.copy(s.l);fov=s.fov;fly=null}else{fly={a:pos.clone(),la:look.clone(),fa:fov,k:0,prev,dur:Math.abs(j-prev)===1?1.9:2.4};sfx('whoosh')}}
   function beat(b){beatNow=b;const sc=built.get(cur);if(sc&&sc.beat)sc.beat(b);const w=worldOf(slides[cur],b);setWorld(w,slides[cur].dataset.paint);slides[cur].dataset.tone=WORLDS[w].tone;$('#labels').dataset.tone=WORLDS[w].tone;$('#counter').dataset.tone=WORLDS[w].tone}
+  function cue(name,focus,idx){const sc=built.get(cur);if(sc&&sc.cue)sc.cue(name,focus,idx);else if(sc&&sc.group&&focus!==undefined)focusPart(sc.group,focus)}
   const LB=$('#labels');let labs=[];
   function mkLabels(sc){LB.innerHTML='';labs=[];if(!sc||!sc.anchors)return;sc.anchors.forEach(a=>{const d=document.createElement('div');d.className='lbl'+(a.hot?' hot':'');d.textContent=a.text;LB.append(d);labs.push([a,d])})}
   const v3=new THREE.Vector3();
@@ -614,7 +716,7 @@ async function initWorld(){
   addEventListener('pointerdown',e=>{unlock();if(e.target.closest('#ov,button,a'))return;drag={x:e.clientX,y:e.clientY}});
   addEventListener('pointerup',()=>drag=null);
   let blendK=1;
-  function step(dt){const sc=built.get(cur);blend(1-Math.exp(-dt*2.2));
+  function step(dt){const sc=built.get(cur);cueState.pulse=Math.max(0,cueState.pulse-dt*3.2);blend(1-Math.exp(-dt*2.2));
     built.forEach((s,k)=>{if(s)s.holder.visible=k===cur||!!(fly&&k===fly.prev)});
     [cur-1,cur,cur+1].forEach(k=>{const s=built.get(k);if(s&&s.update){s.t+=dt;s.update(s.t,dt,k===cur?beatNow:0)}});
     const s=shotOf(cur,beatNow,sc?sc.t:0);
@@ -630,10 +732,14 @@ async function initWorld(){
   function render(){cam.position.copy(pos).add(v3.set(mouse.x*.8,-mouse.y*.5,0));cam.lookAt(look);if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
     postMat.uniforms.uMix.value=T&&T.name==='office'?0:1;postMat.uniforms.uTime.value=SHOT?0:performance.now()*.001;
     R.setRenderTarget(postRT);R.render(scene,cam);R.setRenderTarget(null);R.render(postScene,postCam);placeLabels()}
+  let warmed=false;
+  function warmup(){if(warmed)return;warmed=true;size();for(let i=0;i<slides.length;i++)build(i);try{R.compile(scene,cam)}catch{}}
   let last=performance.now();
   function frame(now){size();const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);render();requestAnimationFrame(frame)}
-  if(!SHOT)requestAnimationFrame(frame);
-  return{show,beat,settle(){size();blend(1);for(let i=0;i<150;i++)step(1/30);fly=null;const sc=built.get(cur),s=shotOf(cur,beatNow,sc?sc.t:0);pos.copy(s.p);look.copy(s.l);fov=s.fov;mouse={x:0,y:0};render()}};
+  if(!SHOT&&!RECORD)requestAnimationFrame(frame);
+  return{show,beat,cue,warmup,
+    advance(dtTot){size();const steps=Math.max(1,Math.ceil(dtTot/(1/30))),dt=dtTot/steps;for(let i=0;i<steps;i++)step(dt);render()},
+    settle(){size();blend(1);for(let i=0;i<150;i++)step(1/30);fly=null;const sc=built.get(cur),s=shotOf(cur,beatNow,sc?sc.t:0);pos.copy(s.p);look.copy(s.l);fov=s.fov;mouse={x:0,y:0};render()}};
 }
 </script>
 </body>

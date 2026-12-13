@@ -24,6 +24,10 @@ const cases = [
   ['小字号', breakOne('<h2>数字立起来，', '<h2 style="font-size:18px">数字立起来，'), '最小 24px'],
   ['蓝紫渐变', breakOne('html,body{', '.x{background:linear-gradient(#5b3cff,#a020f0)}\nhtml,body{'), '蓝紫'],
   ['世界不存在', breakOne('data-world="studio" data-layout="TL" data-values', 'data-world="forest" data-layout="TL" data-values'), '世界 "forest"'],
+  ['时间轴 JSON 非法', breakOne('<!-- ============ /SLIDES ============ -->', '<!-- ============ /SLIDES ============ -->\n<script type="application/json" id="deck-cues">{bad json}</script>'), '#deck-cues JSON'],
+  ['时间轴倒退', breakOne('<!-- ============ /SLIDES ============ -->', '<!-- ============ /SLIDES ============ -->\n<script type="application/json" id="deck-cues">{"beats":[{"t":5,"slide":1,"beat":0},{"t":2,"slide":2,"beat":0}]}</script>'), '时间轴必须递增'],
+  ['时间轴页码越界', breakOne('<!-- ============ /SLIDES ============ -->', '<!-- ============ /SLIDES ============ -->\n<script type="application/json" id="deck-cues">{"beats":[{"t":0,"slide":99,"beat":0}]}</script>'), 'slide=99 越界'],
+  ['时间轴 reveal 非法', breakOne('<!-- ============ /SLIDES ============ -->', '<!-- ============ /SLIDES ============ -->\n<script type="application/json" id="deck-cues">{"beats":[{"t":0,"slide":1,"beat":0,"reveal":123}]}</script>'), 'reveal 必须是字符串'],
 ];
 for (const [name, html, needle] of cases) {
   const r = run(name.replace(/\W/g, '_'), html);

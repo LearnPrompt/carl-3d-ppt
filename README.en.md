@@ -2,8 +2,8 @@
 
 # carl-3d-ppt
 
-**Turn any talk, pitch, or explainer into a 100% offline single-file 3D HTML presentation.**  
-Typography and readability are locked by Style Lock CS-1, while every slide is free to switch into its own 3D art world — powered by Blender high-poly modeling, Cycles lighting/AO baking, Meshopt compression, 60 fps real-time Three.js interaction, anti-spoiler voiceover sync, and closed-loop audio-video self-review. Double-click to present with zero external network requests.
+**Turn any talk, product launch, or deep explainer into a 100% offline single-file 3D HTML interactive presentation.**  
+Typography and readability are locked by Style Lock CS-1, while every slide unlocks its own 3D art world — powered by Blender high-poly modeling, Cycles lighting/AO baking, Meshopt compression, 60 fps real-time Three.js interaction, anti-spoiler voiceover sync, and closed-loop audio-video self-review. Double-click to present with zero external network requests.
 
 ### One-Line Install (Claude Code / Codex / Cursor / Antigravity)
 
@@ -11,60 +11,73 @@ Typography and readability are locked by Style Lock CS-1, while every slide is f
 npx skills add LearnPrompt/carl-3d-ppt
 ```
 
-![v2.5 cinematic 3D pipeline: wireframe clay to Cycles-baked photorealistic Zhaozhou Bridge](docs/images/v25/zhaozhou-hero-21x9.jpg)
-
-### Live Interactive Demo (8 Slides · 6 Distinct 3D Art Styles)
-
-👉 **[Launch Live Demo on GitHub Pages](https://learnprompt.github.io/carl-3d-ppt/)**  
-(Controls: `← →` or `Space` to advance · drag to orbit 3D scenes · drag split dividers / press `X` to explode assemblies · `A` autoplay · `O` overview · `P` presenter notes · `F` fullscreen · `M` sound)
+![Main Case: wireframe clay to Cycles-baked photorealistic Zhaozhou Bridge](docs/images/v25/zhaozhou-hero-21x9.jpg)
 
 ---
 
-## v2.5 Real Captures (GPT-6.3 Astra Persistent Mode + Blender Cycles Bake + 60 fps Real-Time)
+## 🕹️ Live Interactive Showcase Hub (Play Directly in Browser — Zero Install)
 
-### 1. Historical Engineering Explainer: *Why the Zhaozhou Bridge Has Stood for 1,400 Years*
-8 slides, 15-minute full narrated interactive walkthrough built end-to-end from Liang Sicheng's 1933 survey measurements: 482k-tri bridge + 230k-tri weathered limestone & iron-cramp macro, Cycles lighting/AO baked and Meshopt-compressed into a single 59 MB offline HTML file running at a sustained **60 fps** at 1080p.
+All live demos support: `← →` or `Space` to advance · **drag to orbit, slice, or explode 3D assemblies** · `A` narrated autoplay · `O` overview · `P` presenter notes · `F` fullscreen · `M` mute (use the top-right floating bar to switch cases anytime).
 
-| 4-Beat Showcase (Sunset / Spandrel Flood / 230k Iron Cramp / 28-Arch Cutaway) | "100x Visual Fidelity" Same-Camera Before & After (90 tris → 230k tris) |
+| Role | Showcase Deck | Live Interactive Web App | Full Narrated HD Video |
+|---|---|---|---|
+| **⭐ Main Case · Engineering Explainer** | ***Why the Zhaozhou Bridge Has Stood for 1,400 Years* (100x Cinema)** | 👉 **[Launch Main 3D Web Demo](https://learnprompt.github.io/carl-3d-ppt/)** | 🎬 **[Watch HD Explainer Reel](https://learnprompt.github.io/carl-3d-ppt/videos/?play=zhaozhou)** · [MP4](https://github.com/LearnPrompt/carl-3d-ppt/releases/download/v2.5/zhaozhou-100x-highlight.mp4) |
+| **📣 Promo Case · Keynote Launch** | ***Origin of a Red Chair* (GoodCase.ai Promo Deck)** | 👉 **[Launch Red Chair 3D Web Demo](https://learnprompt.github.io/carl-3d-ppt/redchair/)** · [Jump to Slide 7 Room](https://learnprompt.github.io/carl-3d-ppt/redchair/#7.1) | 🎬 **[Watch Full Promo Film](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair)** · **[Live Refraction & Explode Clip](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair-live)** |
+| **🔄 Same-Brief Redo · v2 Leap** | ***GoodCase 8-Slide 6-Style v2 Redo*** | 👉 **[Launch Redo 3D Web Demo](https://learnprompt.github.io/carl-3d-ppt/goodcase-v2/)** | 🎬 **[Watch Full Redo Film](https://learnprompt.github.io/carl-3d-ppt/videos/?play=goodcase-v2)** · [MP4](https://github.com/LearnPrompt/carl-3d-ppt/releases/download/v2.5/goodcase-v2-redo-full.mp4) |
+| **🕰️ v1 Baseline · Classic** | ***GoodCase 8-Slide 6-Style v1*** | 👉 **[Open v1 Classic for Comparison](https://learnprompt.github.io/carl-3d-ppt/v1-classic/)** | 🎞️ **[Open Full HD Video Theater](https://learnprompt.github.io/carl-3d-ppt/videos/)** |
+
+---
+
+## ⭐ Main Case: *Why the Zhaozhou Bridge Has Stood for 1,400 Years* (100x Cinema Edition)
+
+> **8 Slides · 15-Minute Narrated Interactive Walkthrough · 482k-Tri Bridge + 230k-Tri Iron Cramp · Sustained 60 fps**  
+> 👉 **[Launch Zhaozhou Bridge 3D Web App](https://learnprompt.github.io/carl-3d-ppt/)**　｜　🎬 **[Watch HD Narrated Highlight Video](https://learnprompt.github.io/carl-3d-ppt/videos/?play=zhaozhou)**
+
+Autonomously researched from Liang Sicheng's 1933 architectural survey, faithfully modeling all 28 independent arch rings, 4 open spandrel flood-relief arches, and forged iron cramps. Pause at any beat to freely orbit or drag the cutaway slider across all 28 arches.
+
+| Live Motion Preview (Sunset → Flood Relief → 230k Iron Cramp → 28-Arch Cutaway) | "100x Visual Fidelity" Same-Camera Before & After (90 tris → 230k tris) |
 |---|---|
-| ![Zhaozhou Bridge 100x 4-frame showcase](docs/images/v25/zhaozhou-100x-4frames.jpg) | ![Zhaozhou Bridge v1 vs 100x comparison](docs/images/v25/zhaozhou-v1-vs-100x.jpg) |
-
-### 2. Keynote-Grade Promo Deck: *Origin of a Red Chair* (GoodCase.ai)
-8 slides across 6 original filmic 3D worlds — 1.24M source triangles + 7 Meshopt-compressed models packed into one 52.9 MB zero-network HTML file running at **60 fps**. On the Red Chair room slide, drag the fluted glass pane vertically for live optical refraction, or press `X` to lift and inspect the exploded backrest and joint shadows.
-
-| 8-Shot Detail Collage Across 6 Original Filmic Worlds | Live Slide Interaction: Fluted Glass Refraction (Left) & `X`-Key Explode (Right) |
-|---|---|
-| ![Origin of a Red Chair 8-shot details](docs/images/v25/redchair-8details.jpg) | ![Red chair fluted glass and exploded backrest interaction](docs/images/v25/redchair-interactive.jpg) |
+| ![Zhaozhou Bridge 100x live motion GIF](docs/images/v25/demo-zhaozhou.gif) | ![Zhaozhou Bridge v1 vs 100x comparison](docs/images/v25/zhaozhou-v1-vs-100x.jpg) |
 
 <details>
-<summary>See v2.5 closed-loop audio-video review in action (auto-catching an 8-second title spoiler)</summary>
+<summary>Expand 4-beat high-resolution stills of Zhaozhou Bridge</summary>
 
-![Before and after red-box comparison of audio-video anti-spoiler fix](docs/images/v25/audio-anti-spoiler.jpg)
+![Zhaozhou Bridge 100x 4-frame showcase](docs/images/v25/zhaozhou-100x-4frames.jpg)
 
 </details>
 
 ---
 
-## Classic 8-Slide · 6-Style Showcase (100% Offline Chrome GPU Captures)
+## 📣 Promo Case: *Origin of a Red Chair* (GoodCase.ai Keynote 3D Deck)
 
-| 2D Shatter → 16-Layer Tunnel + 24 Golden Dominoes | Handmade Layered Paper-Cut Diorama (Exact 24:18:8) |
-|---|---|
-| ![Shatter tunnel and cascading golden dominoes](docs/images/02-tunnel.jpg) | ![Layered paper-cut theater](docs/images/03-1.jpg) |
+> **8 Slides · 6 Original Filmic 3D Worlds · 1.24M Triangles · 52.9 MB Single Offline File · 60 fps Live**  
+> 👉 **[Launch Full Promo 3D Web App](https://learnprompt.github.io/carl-3d-ppt/redchair/)**　｜　🪑 **[Jump Directly to Slide 7 Red Chair Room](https://learnprompt.github.io/carl-3d-ppt/redchair/#7.1)**　｜　🎬 **[Watch Full 2m32s Promo Video](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair)**
 
-| Dolomites Alpine Wildflower Diorama (Blender Baked GLB) | Pastel Clay Tool Studio (Blender Baked GLB + Glass Lens) |
-|---|---|
-| ![Dolomites alpine diorama](docs/images/04-1.jpg) | ![Pastel clay studio](docs/images/05-1.jpg) |
+What makes a 3D deck genuinely addictive is that **every slide stays live and touchable**: on Slide 7 ("Red Chair Room"), drag the fluted glass vertically for real-time optical refraction, or move it aside and press `X` to lift and inspect the exploded backrest and joint shadows. Press `X` on Slide 3 to explode the optical lens barrel, or strum the golden harp strings with your mouse on Slide 5.
 
-| Deep-Space Fresnel Dual Orbits (Custom GLSL, 14 vs 5) | Live Draggable 3D Split-Screen (Blueprint vs Warm Sculpt) |
+| Real-Time Interaction Capture: Drag Fluted Glass + Press `X` to Explode Chair | 8-Shot Detail Collage Across All 6 Original Filmic Worlds |
 |---|---|
-| ![Dual orbital galaxy](docs/images/06-1.jpg) | ![Draggable 3D split-screen comparison](docs/images/07-1.jpg) |
+| ![Red chair fluted glass refraction and X-key explode GIF](docs/images/v25/demo-redchair.gif) | ![Origin of a Red Chair 8-shot details](docs/images/v25/redchair-8details.jpg) |
+
+---
+
+## 🔄 Redo Case: *GoodCase 8-Slide 6-Style v2* (Same-Brief Generation Leap)
+
+> **750k-Tri Dolomites Alpine Diorama + 230k-Tri Clay Studio · Anti-Spoiler Narration Sync**  
+> 👉 **[Launch Redo v2 3D Web App](https://learnprompt.github.io/carl-3d-ppt/goodcase-v2/)**　｜　🕰️ **[Compare Against v1 Classic](https://learnprompt.github.io/carl-3d-ppt/v1-classic/)**　｜　🎬 **[Watch Full Redo Video](https://learnprompt.github.io/carl-3d-ppt/videos/?play=goodcase-v2)**
+
+Rebuilt from the exact same data snapshot and 8-slide storyboard using GPT-6.3 Astra Persistent mode + v2.5 closed-loop audio-video review. Beyond the huge jump in sculpted rock strata and studio lighting, the blind audio-video reviewer automatically caught and fixed an 8-second premature title spoiler on Slide 4.
+
+| Live Motion Preview (2D Shatter Tunnel → 750k Alpine Push → Draggable 3D Split) | Left: v1 (Opus 5.5 · 5 Manual Rounds) vs Right: v2 (GPT-6.3 Astra Persistent) |
+|---|---|
+| ![GoodCase v2 redo live motion GIF](docs/images/v25/demo-goodcase-v2.gif) | ![Opus 5.5 v1 vs GPT-6.3 Astra v2 redo comparison](docs/images/v25/goodcase-v1-vs-v2.jpg) |
 
 <details>
-<summary>View full 21-frame contact sheet & Blender greybox silhouette gate</summary>
+<summary>Expand closed-loop audio-video anti-spoiler fix (red-box compare) & classic 21-frame sheet</summary>
+
+![Before and after red-box comparison of audio-video anti-spoiler fix](docs/images/v25/audio-anti-spoiler.jpg)
 
 ![Full 21-frame contact sheet](docs/images/contact.jpg)
-
-![Blender greybox 4-item silhouette sheet](docs/images/clay-greybox-4items.png)
 
 </details>
 
@@ -78,7 +91,7 @@ npx skills add LearnPrompt/carl-3d-ppt
   - **Fast Single-File Track (~1 MB)**: Built on `assets/template.html` with procedural studio PMREM, three-point lighting, hand-written filmic post-pass (ACES tone mapping, subtle bloom, vignette, fine grain), `K.bevelBox`, and `K.contactShadow`.
   - **High-Craft Multi-Style Track (see `examples/goodcase-8slides/`)**: Author organic/sculpted hero assets with reproducible Blender 5.2 Python scripts, pass a pure greybox silhouette gate first, bake Cycles lighting, tangent normals & assembly AO with Meshopt compression into `.glb` files, and auto-inline via `#deck-assets` for smooth 60 fps real-time interaction.
   - **Persistent Explainer 3D Track (v2.5)**: Built for long-horizon agents with native audio-video perception (such as GPT-6.3 Astra) — combining **verified research → high-poly disassemblable 3D models (`K.explode` / `K.focusPart` + Meshopt) → `#deck-cues` narration, beat sync & `data-reveal` anti-spoiler timing → pre-playback shader warmup → `record.mjs` MP4 export with muxed audio for closed-loop visual-audio self-review**.
-- **Static + Video Closed-Loop Verification**: `build.mjs` lints style lock & cue timelines and bundles assets; `selftest.mjs` runs 16 regression checks; `shoot.mjs` captures every beat on GPU using an explicit file list (preventing mixed-size collage drops); `record.mjs` renders a deterministic MP4 (`video_audit/preview.mp4`) with muxed audio, flags `<8`-frame caption flickers, and logs `revealFirstSeen` timestamps for anti-spoiler review.
+- **Static + Video Closed-Loop Verification**: `build.mjs` lints style lock & cue timelines and bundles assets; `selftest.mjs` runs 16 regression checks; `shoot.mjs` captures every beat on GPU using an explicit file list; `record.mjs` renders a deterministic MP4 (`video_audit/preview.mp4`) with muxed audio, flags `<8`-frame caption flickers, and logs `revealFirstSeen` timestamps for anti-spoiler review.
 
 ---
 
@@ -125,7 +138,7 @@ carl-3d-ppt/
 ├── references/style-lock.md          # CS-1 typography skeleton lock & multi-style rules
 ├── assets/                           # template.html, Three.js r187, GLTFLoader, MeshoptDecoder, offline fonts
 ├── scripts/                          # build.mjs, shoot.mjs, record.mjs, selftest.mjs
-├── docs/                             # GitHub Pages live demo (index.html) & v1/v2.5 showcase renders
+├── docs/                             # GitHub Pages hub: Zhaozhou (root), Red Chair, GoodCase v2, Video Theater, v1 Classic
 └── examples/goodcase-8slides/        # Complete 8-slide source, Blender scripts, baked GLBs & verifier
 ```
 

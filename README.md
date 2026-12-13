@@ -2,8 +2,8 @@
 
 # carl-3d-ppt
 
-**把任何 PPT、演讲稿或产品汇报做成一个 100% 离线单文件 3D HTML 演示文稿。**  
-文字层用风格锁（CS-1）守住清晰排印骨架，场景层放开到「一页一画风」——支持 Blender 精雕高模与 Cycles 光照烘焙、Meshopt 压缩、Three.js 60 fps 实时渲染、按配音节拍防剧透揭晓，以及带音轨录屏自检闭环。双击即可播放，零外部网络请求。
+**把任何 PPT、演讲稿、产品发布或历史科普做成一个 100% 离线单文件 3D HTML 交互演示。**  
+文字层用风格锁（CS-1）守住清晰排印骨架，场景层放开到「一页一画风」——支持 Blender 精雕高模、Cycles 光照/AO 烘焙、Meshopt 压缩、Three.js 60 fps 实时互动，以及配音节拍防剧透与带声录屏盲审闭环。双击即可播放，零外部网络请求。
 
 ### 一行安装（Claude Code / Codex / Cursor / Antigravity）
 
@@ -11,60 +11,73 @@
 npx skills add LearnPrompt/carl-3d-ppt
 ```
 
-![v2.5 电影级 3D 演示管线：从白模线框到 Cycles 烘焙写实赵州桥](docs/images/v25/zhaozhou-hero-21x9.jpg)
-
-### 在线体验 8 页 6 重画风示例
-
-👉 **[打开在线交互演示（GitHub Pages）](https://learnprompt.github.io/carl-3d-ppt/)**  
-（操作：`← →` 或空格翻页 · 鼠标拖动旋转 3D 场景 · 拖动分界对比 / `X` 键拆解部件 · `A` 自动播放 · `O` 总览 · `P` 讲稿窗口 · `F` 全屏 · `M` 声音）
+![主案例：从白模线框到 Cycles 烘焙写实赵州桥](docs/images/v25/zhaozhou-hero-21x9.jpg)
 
 ---
 
-## v2.5 实拍新案例（GPT-6.3 Astra 持续模式 + Blender Cycles 烘焙 + 60 fps 实时交互）
+## 🕹️ 在线实机体验大厅（点击直接上手玩 · 无需安装）
 
-### 1. 历史工程讲解型 3D PPT：《赵州桥为什么 1400 年不倒》
-8 页、15 分钟完整交互讲解，端到端考据梁思成 1933 年实测尺寸，48 万面古桥主体 + 23 万面风化青石与生铁腰铁，全套 Cycles 光照/AO 烘焙经 Meshopt 压缩后打包进单个 59 MB 离线网页，本机 1080p 任意拖动稳跑 **60 fps**。
+所有在线演示均支持：`← →` 或空格翻页 · **鼠标拖动 360° 旋转 / 剖切 / 拆解** · `A` 自动播放带中文讲解 · `O` 总览 · `P` 讲稿窗口 · `F` 全屏 · `M` 静音（右上角悬浮栏可随时一键切换全部案例）。
 
-| 四幕实拍抽帧（全景 / 敞肩分洪 / 23 万面腰铁 / 28 道拱券剖切） | 「100 倍视觉精度」重构前后同机位对比（90 面沙盘 → 23 万面生铁） |
+| 作品定位 | 案例名称 | 在线交互网页（直接动手玩） | 高清带声视频（直接看） |
+|---|---|---|---|
+| **⭐ 主案例 · 历史工程讲解** | **《赵州桥为什么 1400 年不倒》100 倍电影版** | 👉 **[打开主案例 3D 交互网页](https://learnprompt.github.io/carl-3d-ppt/)** | 🎬 **[播放高清讲解视频](https://learnprompt.github.io/carl-3d-ppt/videos/?play=zhaozhou)** · [MP4](https://github.com/LearnPrompt/carl-3d-ppt/releases/download/v2.5/zhaozhou-100x-highlight.mp4) |
+| **📣 宣传案例 · 发布会级** | **《一把红椅子的来路》GoodCase.ai 宣传 PPT** | 👉 **[打开红椅宣传 3D 网页](https://learnprompt.github.io/carl-3d-ppt/redchair/)** · [直达红椅客厅第 7 页](https://learnprompt.github.io/carl-3d-ppt/redchair/#7.1) | 🎬 **[播放完整宣传片](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair)** · **[毛玻璃拆解实录](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair-live)** |
+| **🔄 同题重画 · v2 进化** | **《GoodCase 8 页 6 画风重画版》** | 👉 **[打开重画版 3D 网页](https://learnprompt.github.io/carl-3d-ppt/goodcase-v2/)** | 🎬 **[播放重画版完整视频](https://learnprompt.github.io/carl-3d-ppt/videos/?play=goodcase-v2)** · [MP4](https://github.com/LearnPrompt/carl-3d-ppt/releases/download/v2.5/goodcase-v2-redo-full.mp4) |
+| **🕰️ 初版对照 · v1 经典** | **《GoodCase 8 页 6 画风初版》** | 👉 **[打开初版 v1 网页对比](https://learnprompt.github.io/carl-3d-ppt/v1-classic/)** | 🎞️ **[进入全部视频放映厅](https://learnprompt.github.io/carl-3d-ppt/videos/)** |
+
+---
+
+## ⭐ 主案例：《赵州桥为什么 1400 年不倒》（100 倍电影版）
+
+> **8 页 · 15 分钟完整中文旁白 · 48 万面古桥 + 23 万面锻铁腰铁 · 1080p 稳跑 60 fps**  
+> 👉 **[立即进入赵州桥 3D 交互现场](https://learnprompt.github.io/carl-3d-ppt/)**　｜　🎬 **[观看高清带声讲解成片](https://learnprompt.github.io/carl-3d-ppt/videos/?play=zhaozhou)**
+
+端到端自动考据梁思成 1933 年实测尺寸，真实建模 28 道独立拱券、4 个敞肩分洪小券与生铁腰铁。讲到任意一页都能随时暂停，直接用鼠标拖拽旋转、滑杆沿桥宽切开 28 道拱券数清受力结构。
+
+| 实拍动态预览（落日全景 → 敞肩泄洪 → 23 万面腰铁 → 28 道拱券剖切） | 「100 倍视觉精度」重构前后同机位对比（90 面塑料蝴蝶结 → 23 万面生铁） |
 |---|---|
-| ![赵州桥 100 倍电影版四幕抽帧](docs/images/v25/zhaozhou-100x-4frames.jpg) | ![赵州桥初版与 100 倍电影版同机位对比](docs/images/v25/zhaozhou-v1-vs-100x.jpg) |
-
-### 2. 发布会级宣传 3D PPT：《一把红椅子的来路》
-8 页、6 个原创工业电影级三维世界，124 万三角面 + 7 件 Meshopt 压缩高模全塞进单个 52.9 MB 离线文件，笔记本实播稳跑 **60 fps**。切到「红椅客厅」页可实时上下拖动竖棱毛玻璃看光学折射，按 `X` 键一键抬起拆解红椅背查看接缝阴影。
-
-| 6 个原创电影级场景 8 镜头细节特写 | 现场实时互动：竖棱毛玻璃光学折射（左）与按 `X` 键拆解红椅（右） |
-|---|---|
-| ![一把红椅子的来路 8 镜头细节](docs/images/v25/redchair-8details.jpg) | ![红椅客厅竖棱玻璃折射与拆解互动](docs/images/v25/redchair-interactive.jpg) |
+| ![赵州桥 100 倍电影版动态实拍](docs/images/v25/demo-zhaozhou.gif) | ![赵州桥初版与 100 倍电影版同机位对比](docs/images/v25/zhaozhou-v1-vs-100x.jpg) |
 
 <details>
-<summary>查看 v2.5 音画闭环盲审效果（自动拦截提前 8 秒剧透）</summary>
+<summary>展开查看赵州桥 4 幕高清静帧特写</summary>
 
-![音画盲审抓取第 4 页提前 8 秒剧透修前修后红框对照](docs/images/v25/audio-anti-spoiler.jpg)
+![赵州桥 100 倍电影版四幕抽帧](docs/images/v25/zhaozhou-100x-4frames.jpg)
 
 </details>
 
 ---
 
-## 经典 8 页 6 重画风示例预览（100% 离线单文件 Chrome 实拍）
+## 📣 宣传案例：《一把红椅子的来路》（GoodCase.ai 发布会级 3D PPT）
 
-| 2D 破壁 → 冲进 16 层隧道 + 24 块金色多米诺 | 手工镂空剪纸剧场（严格 24:18:8 比例） |
-|---|---|
-| ![破壁穿隧道与金色多米诺](docs/images/02-tunnel.jpg) | ![手工镂空剪纸剧场](docs/images/03-1.jpg) |
+> **8 页 · 6 个原创电影级世界 · 124 万三角面 · 52.9 MB 离线单文件 · 60 fps 实时互动**  
+> 👉 **[在线玩整套宣传 PPT](https://learnprompt.github.io/carl-3d-ppt/redchair/)**　｜　🪑 **[直达第 7 页红椅客厅动手拖](https://learnprompt.github.io/carl-3d-ppt/redchair/#7.1)**　｜　🎬 **[看 2 分半完整带声宣传片](https://learnprompt.github.io/carl-3d-ppt/videos/?play=redchair)**
 
-| 多洛米蒂高山野花微缩景观（Blender 烘焙 GLB） | 马卡龙软陶微缩工作台（Blender 烘焙 GLB + 玻璃镜片） |
-|---|---|
-| ![多洛米蒂高山野花微缩景观](docs/images/04-1.jpg) | ![马卡龙软陶微缩工作台](docs/images/05-1.jpg) |
+3D PPT 最让人上头的不是播完当视频，而是**切到哪页都能随时伸手把玩**：在「红椅客厅」页上下拖动竖棱毛玻璃看实时光学折射、移开玻璃按 `X` 键一键抬起拆解椅背看接缝阴影；在「校样台」按 `X` 键炸开镜头镜片；在「琴房」用鼠标横扫金色竖琴一根根拨出声试听。
 
-| 深蓝电光双轨星系（自定义 GLSL 着色器，14 对 5） | 真 3D 鼠标左右拖动分屏对比（蓝图线框 vs 暖金实景） |
+| 实机动手互动录屏：上下拖竖棱毛玻璃看折射 + 按 `X` 键拆解红椅背 | 6 个原创电影级三维世界 8 镜头细节特写 |
 |---|---|
-| ![深蓝电光双轨星系](docs/images/06-1.jpg) | ![真3D鼠标左右拖动分屏对比](docs/images/07-1.jpg) |
+| ![红椅客厅竖棱毛玻璃折射与拆解实录动图](docs/images/v25/demo-redchair.gif) | ![一把红椅子的来路 8 镜头细节](docs/images/v25/redchair-8details.jpg) |
+
+---
+
+## 🔄 同题重画案例：《GoodCase 8 页 6 画风重画版》（v1 → v2 跃迁）
+
+> **同题重画 · 75 万面多洛米蒂高山 + 23 万面软陶工作台 · 中文旁白防剧透揭晓**  
+> 👉 **[在线体验重画版 3D 网页](https://learnprompt.github.io/carl-3d-ppt/goodcase-v2/)**　｜　🕰️ **[打开初版 v1 对比](https://learnprompt.github.io/carl-3d-ppt/v1-classic/)**　｜　🎬 **[观看重画版完整带声视频](https://learnprompt.github.io/carl-3d-ppt/videos/?play=goodcase-v2)**
+
+用同一份数据与 8 页分镜，交给 GPT-6.3 Astra 持续模式配合 v2.5 音画闭环全自动重画。不仅高山岩层肌理与软陶棚拍光影全面碾压初版，后台盲审还边看片边听声音，自动抓出并修掉了第 4 页标题提前 8 秒剧透分差的跨时间轴暗坑。
+
+| 重画版动态预览（破壁穿隧道 → 75 万面高山推镜 → 实时左右拖动分屏） | 左旧（Opus 5.5 人工五轮） vs 右新（GPT-6.3 Astra 持续模式重画） |
+|---|---|
+| ![GoodCase v2 重画版动态实拍](docs/images/v25/demo-goodcase-v2.gif) | ![Opus 5.5 旧版与 GPT-6.3 Astra 重画版逐页对照](docs/images/v25/goodcase-v1-vs-v2.jpg) |
 
 <details>
-<summary>查看全部 21 帧实拍总览拼图与 Blender 灰模验收图</summary>
+<summary>展开查看音画盲审抓取「提前 8 秒剧透」红框对照与初版 6 重画风细节</summary>
+
+![音画盲审抓取第 4 页提前 8 秒剧透修前修后红框对照](docs/images/v25/audio-anti-spoiler.jpg)
 
 ![全套 21 帧总览拼图](docs/images/contact.jpg)
-
-![第 5 页黏土 4 件小物灰模特写](docs/images/clay-greybox-4items.png)
 
 </details>
 
@@ -125,7 +138,7 @@ carl-3d-ppt/
 ├── references/style-lock.md          # CS-1 排印骨架锁与多画风规范
 ├── assets/                           # template.html、Three.js r187、GLTFLoader、MeshoptDecoder、离线字体
 ├── scripts/                          # build.mjs、shoot.mjs、record.mjs、selftest.mjs
-├── docs/                             # GitHub Pages 在线演示（index.html）与 v1/v2.5 实拍展示图
+├── docs/                             # GitHub Pages 在线体验大厅：赵州桥(主入口)、红椅宣传、GoodCase重画、高清视频放映厅、初版v1
 └── examples/goodcase-8slides/        # 8 页 6 重画风完整源码、Blender 脚本、烘焙 GLB 与验收脚本
 ```
 

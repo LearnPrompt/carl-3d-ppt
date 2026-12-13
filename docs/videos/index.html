@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>carl-3d-ppt · 高清带声成片放映厅</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#0b0e14;--card:#141923;--line:rgba(255,255,255,.1);--ink:#f2f5fa;--muted:rgba(242,245,250,.66);--accent:#f3b859}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#182030 0%,var(--bg) 62%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:74px 20px 64px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,34px);font-weight:700}
+  .lead{margin:0 0 24px;font-size:15px;color:var(--muted);max-width:740px;line-height:1.6}
+  .stage-card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+  .video-box{position:relative;aspect-ratio:16/9;background:#000}
+  .video-box video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+  .meta-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-top:1px solid var(--line)}
+  .meta-info h2{margin:0 0 4px;font-size:19px;font-weight:650}
+  .meta-info p{margin:0;font-size:13.5px;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;transition:transform .15s,background .15s}
+  .btn-primary{background:linear-gradient(135deg,#e5a23e,#ffd480);color:#14171f}
+  .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{background:rgba(255,255,255,.14)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;transition:border-color .18s,transform .18s}
+  .item:hover{transform:translateY(-2px);border-color:rgba(243,184,89,.45)}
+  .item.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(243,184,89,.35)}
+  .thumb{aspect-ratio:16/9;background:#090b10;overflow:hidden;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(12,15,21,.82);color:#ffd585;border:1px solid rgba(243,184,89,.35)}
+  .item-body{padding:12px 14px 14px}
+  .item-body h3{margin:0 0 4px;font-size:15px;font-weight:600}
+  .item-body p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  #carl-showcase-nav{position:fixed;top:14px;right:14px;z-index:99999;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(14,17,22,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.32)}
+  #carl-showcase-nav.collapsed .csn-links{display:none}
+  #carl-showcase-nav a{color:rgba(242,245,250,.82);text-decoration:none;font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  #carl-showcase-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+  #carl-showcase-nav a.active{background:rgba(245,180,75,.22);color:#ffd27d;border:1px solid rgba(245,180,75,.38)}
+  #carl-showcase-nav button.csn-toggle{background:rgba(255,255,255,.1);color:#f0f3f8;border:none;border-radius:999px;font-size:12px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<nav id="carl-showcase-nav" aria-label="carl-3d-ppt demos">
+  <div class="csn-links" style="display:flex;align-items:center;gap:4px">
+    <a href="../">赵州桥 · 主案例</a>
+    <a href="../redchair/">红椅宣传</a>
+    <a href="../goodcase-v2/">GoodCase重画</a>
+    <a href="./" class="active">高清视频</a>
+    <a href="../v1-classic/">初版v1</a>
+    <a href="https://github.com/LearnPrompt/carl-3d-ppt" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+  <button class="csn-toggle" type="button" onclick="var n=document.getElementById('carl-showcase-nav');n.classList.toggle('collapsed');this.textContent=n.classList.contains('collapsed')?'切换案例 ▾':'收起 ✕'">收起 ✕</button>
+</nav>
+
+<main class="wrap">
+  <div class="eyebrow">CARL-3D-PPT v2.5 · FULL AUDIO-VIDEO SHOWCASE</div>
+  <h1>高清带声成片放映厅</h1>
+  <p class="lead">下面四支成片均由 <code>carl-3d-ppt</code> v2.5 离线单文件 3D 演示实机录制（含中文旁白、配乐卡点与交互画面）。看完可以随时点右侧按钮，直接进入对应的 60 fps 实机 3D 网页动手拖拽、旋转与拆解。</p>
+
+  <section class="stage-card">
+    <div class="video-box">
+      <video id="player" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="meta-bar">
+      <div class="meta-info">
+        <h2 id="v-title"></h2>
+        <p id="v-desc"></p>
+      </div>
+      <div class="actions">
+        <a id="btn-live" class="btn btn-primary" href="../">▶ 进入 3D 实时交互网页</a>
+        <a id="btn-dl" class="btn btn-ghost" href="#" target="_blank" rel="noopener">直链播放 / 下载 MP4 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid" id="playlist"></section>
+</main>
+
+<script>
+const BASE = 'https://github.com/LearnPrompt/carl-3d-ppt/releases/download/v2.5/';
+const VIDEOS = [
+  {
+    id: 'zhaozhou',
+    badge: '主案例 · 100倍电影版',
+    title: '《赵州桥为什么 1400 年不倒》精华讲解成片',
+    desc: '48 万面古桥 + 23 万面锻铁腰铁，梁思成 1933 年实测尺寸考据、敞肩分洪泄流与 28 道拱券三维剖切。',
+    src: BASE + 'zhaozhou-100x-highlight.mp4',
+    poster: '../images/v25/zhaozhou-100x-4frames.jpg',
+    liveUrl: '../',
+    liveLabel: '▶ 打开赵州桥 3D 交互网页'
+  },
+  {
+    id: 'redchair',
+    badge: '宣传案例 · 发布会级',
+    title: '《一把红椅子的来路》GoodCase 完整带声宣传片',
+    desc: '124 万面 · 6 个原创电影级三维世界，从黄铜胶片卷盘、可炸开镜筒、50 盏案例灯墙到可拨响的金色竖琴与红椅客厅。',
+    src: BASE + 'redchair-promo-full.mp4',
+    poster: '../images/v25/redchair-8details.jpg',
+    liveUrl: '../redchair/',
+    liveLabel: '▶ 打开红椅宣传 3D 交互网页'
+  },
+  {
+    id: 'redchair-live',
+    badge: '互动实录 · 第7页',
+    title: '红椅客厅实时交互：竖棱毛玻璃折射 + 按 X 拆解椅背',
+    desc: '演示 3D PPT 最上头的玩法——讲到哪页随时伸手互动：上下拖毛玻璃看实时光学折射、移开玻璃按 X 键抬起椅背看接缝阴影。',
+    src: BASE + 'redchair-interactive-demo.mp4',
+    poster: '../images/v25/redchair-interactive.jpg',
+    liveUrl: '../redchair/#7.1',
+    liveLabel: '▶ 直达红椅客厅第 7 页亲自拖动'
+  },
+  {
+    id: 'goodcase-v2',
+    badge: '同题重画 · v2',
+    title: '《GoodCase 8 页 6 画风重画版》完整带声成片',
+    desc: '用 GPT-6.3 Astra 持续模式同题重画：75 万面多洛米蒂高山 + 23 万面软陶工作台 + 中文旁白防剧透揭晓。',
+    src: BASE + 'goodcase-v2-redo-full.mp4',
+    poster: '../images/v25/goodcase-v1-vs-v2.jpg',
+    liveUrl: '../goodcase-v2/',
+    liveLabel: '▶ 打开 GoodCase 重画 3D 交互网页'
+  }
+];
+
+const player = document.getElementById('player');
+const vTitle = document.getElementById('v-title');
+const vDesc = document.getElementById('v-desc');
+const btnLive = document.getElementById('btn-live');
+const btnDl = document.getElementById('btn-dl');
+const list = document.getElementById('playlist');
+
+function selectVideo(id, autoplay) {
+  const v = VIDEOS.find(x => x.id === id) || VIDEOS[0];
+  player.poster = v.poster;
+  player.src = v.src;
+  vTitle.textContent = v.title;
+  vDesc.textContent = v.desc;
+  btnLive.href = v.liveUrl;
+  btnLive.textContent = v.liveLabel;
+  btnDl.href = v.src;
+  document.querySelectorAll('.item').forEach(el => el.classList.toggle('active', el.dataset.id === v.id));
+  const u = new URL(location.href);
+  u.searchParams.set('play', v.id);
+  history.replaceState(null, '', u);
+  if (autoplay) player.play().catch(() => {});
+}
+
+VIDEOS.forEach(v => {
+  const btn = document.createElement('button');
+  btn.className = 'item';
+  btn.type = 'button';
+  btn.dataset.id = v.id;
+  btn.innerHTML = `<div class="thumb"><img src="${v.poster}" alt="${v.title}"><span class="badge">${v.badge}</span></div><div class="item-body"><h3>${v.title}</h3><p>${v.desc}</p></div>`;
+  btn.onclick = () => selectVideo(v.id, true);
+  list.appendChild(btn);
+});
+
+const initId = new URLSearchParams(location.search).get('play') || 'zhaozhou';
+selectVideo(initId, false);
+</script>
+</body>
+</html>
